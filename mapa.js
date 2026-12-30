@@ -86,7 +86,8 @@ const ROTULOS = [
   ['Opera House', -33.857, 151.215, .3], ['Manly', -33.797, 151.287, .5], ['Bondi', -33.891, 151.277, .5], ['Coogee', -33.920, 151.258, .5], ['Taronga Zoo', -33.843, 151.241, .2]
 ];
 
-let vistaMapa = null, puntoElegido = null;
+function leerEstiloMapa() { try { return localStorage.getItem('mapa') === 'ilustrado'; } catch { return false; } }
+let vistaMapa = null, puntoElegido = null, mapaIlustrado = leerEstiloMapa();
 
 function construirRuta(viaje) {
   const puntos = new Map(), tramos = [], sinUbicacion = new Set();
@@ -121,9 +122,10 @@ function construirRuta(viaje) {
 }
 
 function htmlMapa() {
-  return `<div class="mapa" id="mapa">
+  return `<div class="mapa${mapaIlustrado ? ' ilustrado' : ''}" id="mapa">
       <svg id="mapa-svg" role="img" aria-label="Mapa del recorrido"><path class="tierra" d="${TIERRA}"/><g id="mapa-sat"></g><g id="mapa-rotulos"></g><g id="mapa-lineas"></g><g id="mapa-puntos"></g></svg>
       <div class="mapa-zoom"><button data-mapa="mas" aria-label="Acercar">+</button><button data-mapa="menos" aria-label="Alejar">−</button></div>
+      <button class="mapa-estilo" data-mapa="estilo">${mapaIlustrado ? 'Satélite' : 'Ilustrado'}</button>
       <div id="mapa-popup" hidden></div>
     </div>
     <div class="mapa-vistas"><button data-mapa="todo">Todo el viaje</button><button data-mapa="indonesia">Indonesia</button><button data-mapa="bali">Bali y Lombok</button></div>
@@ -307,6 +309,7 @@ function iniciarMapa(viaje, info) {
     if (!a) return;
     if (a === 'mas') zoom(1 / 1.7);
     else if (a === 'menos') zoom(1.7);
+    else if (a === 'estilo') { mapaIlustrado = caja.classList.toggle('ilustrado'); e.target.textContent = mapaIlustrado ? 'Satélite' : 'Ilustrado'; try { localStorage.setItem('mapa', mapaIlustrado ? 'ilustrado' : 'satelite'); } catch { /* sin espacio */ } }
     else if (a === 'cerca') { const p = ruta.puntos.find(x => x.k === puntoElegido); cerrar(); vistaMapa = { cx: p.x, cy: p.y, w: p.k === 'botecito' ? .6 : .2 }; dibujar(); }
     else if (a === 'cerrar') { cerrar(); dibujar(); }
     else if (a === 'detalle') irAlDetalle(ruta.puntos.find(p => p.k === puntoElegido));

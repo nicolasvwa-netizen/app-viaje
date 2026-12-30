@@ -1,16 +1,19 @@
-:root{--azul:#0f2a47;--verde:#1f5c4a;--verde-2:#2f7d63;--verde-suave:#e4efea;--fondo:#f5f8f7;--blanco:#fff;--gris:#5b6b7a;--borde:#dde7e3}
+@font-face{font-family:'Titulos';src:url(fuente-titulos.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Texto';src:url(fuente-texto.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--azul:#163a63;--verde:#0b8467;--verde-2:#17a58c;--turquesa:#19b7b0;--coral:#ff7a59;--verde-suave:#e2f7f1;--fondo:#f7fcfc;--blanco:#fff;--gris:#566b80;--borde:#e0eeee}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--azul);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{font:16px/1.55 'Texto',-apple-system,sans-serif;background:var(--fondo);color:var(--azul);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 body.fijo{overflow:hidden}
 main{max-width:560px;margin:0 auto}
-h1,h2,.cuenta b,.fecha b{font-family:ui-serif,"New York",Georgia,serif}
-.cabecera{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--azul) 35%,var(--verde));color:#fff;padding:calc(26px + env(safe-area-inset-top)) 20px 52px}
-.cabecera h1{font-size:29px;line-height:1.15;font-weight:600;position:relative}
-.cabecera p{opacity:.85;font-size:14px;margin-top:6px;position:relative}
-.cabecera .sol{position:absolute;right:-6px;top:0;width:150px;height:150px}
-.cabecera .olas{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:36px}
-.atras{color:#fff;text-decoration:none;font-size:15px;display:inline-block;padding:4px 0 10px;position:relative;z-index:1}
+h1,h2,.cuenta b,.fecha b{font-family:'Titulos','Texto',sans-serif;letter-spacing:-.01em}
+.cabecera{position:relative;overflow:hidden;background:linear-gradient(170deg,#bfeee9,#e4f9f4 70%,#fff6df);color:var(--azul);padding:calc(30px + env(safe-area-inset-top)) 22px 62px}
+.cabecera h1{font-size:32px;line-height:1.1;font-weight:700;position:relative;z-index:1;max-width:78%}
+.cabecera p{font-size:14px;font-weight:600;color:var(--verde);margin-top:8px;position:relative;z-index:1;max-width:76%}
+.cabecera .sol{position:absolute;right:26px;top:env(safe-area-inset-top);width:120px;height:120px}
+.cabecera .palma{position:absolute;right:-4px;bottom:20px;width:72px;height:90px}
+.cabecera .olas{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:42px}
+.atras{color:var(--verde);font-weight:700;text-decoration:none;font-size:15px;display:inline-block;padding:4px 0 10px;position:relative;z-index:1}
 section{padding:6px 16px 16px}
 h2{font-size:18px;font-weight:600;margin:22px 2px 10px}
 .tarjeta,.traslado,.estadia,.archivo,.cuenta{background:var(--blanco);border:1px solid var(--borde);border-radius:18px;box-shadow:0 2px 10px rgba(15,42,71,.05)}
@@ -142,3 +145,43 @@ th a{color:var(--verde)}
 .hotel small{display:block;color:var(--gris)}
 .mapa.sat{background:#0e3454}
 td.ancha{min-width:320px}
+
+h2{font-size:21px;font-weight:600}
+.tarjeta,.traslado,.estadia,.archivo,.ruta a{border-radius:22px;box-shadow:0 6px 20px rgba(23,120,130,.09)}
+.cuenta{border:0;color:#fff;background:linear-gradient(120deg,#0e9474,#19b7b0);box-shadow:0 10px 26px rgba(25,150,140,.28);border-radius:24px}
+.cuenta b{color:#fff;font-size:60px;font-weight:700}
+.cuenta small{color:#eafffb}
+.traslado{background:#fff;border:1px solid var(--borde)}
+.horas span{background:var(--verde-suave)}
+.ic{background:linear-gradient(135deg,#19b7b0,#0e9474)}
+.fecha{background:linear-gradient(160deg,#19b7b0,#0e9474);border-radius:16px}
+.estadia.actual{border-color:var(--coral)}.info em{background:var(--coral);color:var(--azul)}
+.boton{border-radius:30px;font-weight:700}
+.boton:not(.claro){background:var(--verde);box-shadow:0 6px 16px rgba(11,132,103,.25)}
+.ruta svg{color:var(--coral)}
+nav{border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(23,120,130,.12)}
+nav a{border-radius:18px;font-weight:600}
+.selector{border-radius:30px}.selector button{border-radius:30px}
+thead th{background:var(--verde)}
+.mapa,.mapa.sat{background:#a9e4ec;border-radius:24px;box-shadow:0 8px 24px rgba(23,120,130,.16)}
+.mapa.sat{background:#1c5f8c}
+#mapa-sat{filter:brightness(1.45) saturate(1.2)}
+.tierra{fill:#fdf3d8;stroke:#58bfa0}
+.mapa.ilustrado{background:#a9e4ec}
+.mapa.ilustrado #mapa-sat{display:none}
+.mapa.ilustrado .via{stroke:var(--verde)}
+.mapa.ilustrado .via.avion{stroke:var(--coral)}
+.mapa.ilustrado .rotulo{fill:var(--azul);stroke:rgba(255,255,255,.9)}
+.mapa-estilo{position:absolute;left:10px;top:10px;border:0;border-radius:20px;background:#fff;color:var(--azul);font:700 13px 'Texto',sans-serif;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.punto.grupo circle,.punto.elegido circle{fill:var(--coral)}
+#visor{background:#e9f6f6}
+#visor header{color:var(--azul);background:#fff}
+#visor header button{background:var(--verde-suave);color:var(--verde)}
+#visor .nota{color:var(--gris)}
+#aviso{background:var(--verde);border-radius:18px}
+
+.cabecera{background:linear-gradient(180deg,#5bb8ee,#a5dbf8 60%,#d9f1fd);padding-bottom:80px}
+.cabecera p{color:var(--azul)}
+.cabecera .olas{height:60px}
+.cabecera .palma{right:2px;bottom:12px;width:82px;height:102px}
+.atras{color:var(--azul)}

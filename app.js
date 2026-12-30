@@ -111,11 +111,17 @@ const copiable = v => `<button class="copiar" data-copiar="${esc(v)}">${esc(v)}<
 function cabecera(titulo, sub, atras) {
   return `<header class="cabecera">
     ${atras ? `<a class="atras" href="${atras}">‹ Volver</a>` : ''}
-    <svg class="sol" viewBox="0 0 120 120" aria-hidden="true"><circle cx="70" cy="50" r="24" fill="#fff" opacity=".16"/><circle cx="70" cy="50" r="38" fill="#fff" opacity=".07"/></svg>
+    <svg class="sol" viewBox="0 0 120 120" aria-hidden="true"><circle cx="66" cy="50" r="40" fill="#ffd36b" opacity=".25"/><circle cx="66" cy="50" r="23" fill="#ffc34d"/></svg>
     <h1>${esc(titulo)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}
-    <svg class="olas" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 22C50 6 90 6 140 20s90 14 140 0 80-14 120-2v22H0z" fill="#2f7d63" opacity=".55"/>
-      <path d="M0 30c60-14 110-10 170 0s130 8 230-8v18H0z" fill="var(--fondo)"/>
+    <svg class="olas" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 14C50 0 90 0 140 12s90 12 140 0 80-12 120-2v50H0z" fill="#2bbfc4"/>
+      <path d="M0 24c50-10 100-8 160 0s130 8 240-8v44H0z" fill="#1e9fc4" opacity=".55"/>
+      <path d="M0 40c60-16 130-12 200-4s140 4 200-10v34H0z" fill="#ffd45e"/>
+      <path d="M0 55c70-9 140-7 210-1s130 2 190-5v11H0z" fill="var(--fondo)"/>
+    </svg>
+    <svg class="palma" viewBox="0 0 80 100" aria-hidden="true">
+      <path d="M44 100C46 78 44 58 36 40" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M36 40C24 26 10 26 2 38c14-4 24-2 34 2zM36 40C30 22 34 10 46 4c-2 14-4 24-10 36zM36 40c10-14 26-16 38-6-16-2-26 1-38 6zM36 40c14-2 26 6 30 20-10-10-18-15-30-20zM36 40C22 40 14 50 12 62c8-10 14-16 24-22z" fill="#17924a" stroke="#17924a" stroke-width="2" stroke-linejoin="round"/>
     </svg></header>`;
 }
 const estadias = () => viaje.tramos.map((t, i) => ({ ...t, i })).filter(t => t.esEstadia);
@@ -143,7 +149,7 @@ function tarjetaEstadia(t, hoy) {
 
 /* ---------- pantallas ---------- */
 function pantallaConectar() {
-  return `${cabecera('Nuestra Luna de Miel', 'Conecta la app con su planilla (solo una vez)')}
+  return `${cabecera('Luna de Miel vWT', 'Conecta la app con su planilla (solo una vez)')}
   <section><form id="f-conectar" class="tarjeta">
     <label>Dirección del conector<input name="url" type="url" required placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <label>Clave privada<input name="clave" type="password" required autocomplete="off"></label>
@@ -164,7 +170,7 @@ function pantallaInicio() {
   else if (hoy <= fin) cuenta = `<b>${1 - faltan}</b><span>día de luna de miel</span>`;
   else cuenta = `<b>♥</b><span>¡Qué viaje!</span>`;
   const noches = e.reduce((s, t) => s + (+t.noches || 0), 0);
-  return `${cabecera('Nuestra Luna de Miel', viaje.personas.join(' & ') + (ini ? ` · ${fmt(ini)} – ${fmt(fin)} ${dia(fin).getFullYear()}` : ''))}
+  return `${cabecera('Luna de Miel vWT', viaje.personas.join(' & ') + (ini ? ` · ${fmt(ini)} – ${fmt(fin)} ${dia(fin).getFullYear()}` : ''))}
   <section>
     <div class="cuenta">${cuenta}<small>${e.length} destinos · ${noches} noches</small></div>
     <h2>El recorrido</h2>
@@ -325,7 +331,7 @@ function pintar() {
   if (!config || !viaje) {
     nav.hidden = true;
     if (!config) $('#vista').innerHTML = pantallaConectar();
-    else $('#vista').innerHTML = `${cabecera('Nuestra Luna de Miel', sincronizando ? 'Descargando el viaje…' : 'Falta la primera descarga')}<section>
+    else $('#vista').innerHTML = `${cabecera('Luna de Miel vWT', sincronizando ? 'Descargando el viaje…' : 'Falta la primera descarga')}<section>
       ${errorSync ? `<p class="alerta">${esc(errorSync)}</p>` : ''}
       <button class="boton grande" data-accion="actualizar" ${sincronizando ? 'disabled' : ''}>Descargar ahora</button>
       <button class="boton claro ancho" data-accion="desconectar">Cambiar dirección o clave</button></section>`;
