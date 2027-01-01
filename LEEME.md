@@ -31,13 +31,13 @@ Abre la app desde el ícono, pega la dirección `/exec` y la clave, y espera el 
 **Antes de viajar:** pon el teléfono en modo avión, abre la app y revisa que se vean los documentos.
 
 ## Cómo se actualiza
-- Cambia la planilla, o agrega PDF/fotos a la carpeta del viaje en Drive. Al abrir la app con internet se actualiza sola
-  (también está el botón **Actualizar**).
+- Cambia la planilla, o agrega PDF/fotos a la carpeta del viaje en Drive. La app se actualiza sola al abrirla, al volver a ella
+  y cada 5 minutos mientras está abierta, si hay internet (también está el botón **Actualizar**).
 - No cambies los títulos de las columnas del Itinerario ("Donde estaremos", "Fecha", "Qué hacer", etc.).
 - Las pestañas de cada destino deben llamarse igual que en "Donde estaremos". Sus textos e imágenes aparecen en el destino.
 - La pestaña **Alojamientos** alimenta el mapa, el detalle y la tabla. La columna *Destino* debe coincidir con "Donde estaremos".
   Puedes agregar columnas (por ejemplo "N° de reserva" o "Teléfono") y aparecen solas.
-- El programa del bote está en la pestaña **Programa Botecito** (`Día | Hora | Actividad`). Para otro destino, crea `Programa Nombre`.
+- El programa del yate está en la pestaña **Programa Yate** (`Día | Hora | Actividad`). Para otro destino, crea `Programa Nombre`.
 - El mapa satelital se guarda en el teléfono en la primera descarga (con wifi, idealmente). Lo que no alcances a ver
   con internet se muestra con menos detalle sin conexión.
 - Filas nuevas en la tabla **Datos** (por ejemplo "Nombre completo", "N° pasaporte", "Teléfono de emergencia") aparecen en **Nosotros**.
@@ -46,7 +46,7 @@ Abre la app desde el ícono, pega la dirección `/exec` y la clave, y espera el 
 ## Seguridad
 - La clave es como la llave de sus documentos: no la compartan. Tengan bloqueo de pantalla en el teléfono.
 - Si se pierde un teléfono o se filtra la clave: en Apps Script ejecuta **cambiarClave** y escríbela en el otro teléfono
-  (en la app: Nosotros > Borrar datos de este teléfono, y conectar de nuevo). Borrar el teléfono perdido se hace desde Buscar mi iPhone / Android.
+  (en la app aparecerá el botón **Escribir la clave nueva**). Borrar el teléfono perdido se hace desde Buscar mi iPhone / Android.
 
 ## Si cambias el código de la app
 En `sw.js` sube el número de `VERSION` (por ejemplo `luna-v2` a `luna-v3`) (y así sucesivamente) para que los teléfonos descarguen la versión nueva.

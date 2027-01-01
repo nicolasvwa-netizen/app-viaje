@@ -182,7 +182,7 @@ function armarViaje(hojas, anio) {
       const hotel = {}, otros = [];
       for (const col in r) {
         const t = cab[col]?.texto || '';
-        titulos[norm(t)] ? hotel[titulos[norm(t)]] = r[col].texto : otros.push([t, r[col].texto]);
+        titulos[norm(t)] ? hotel[titulos[norm(t)]] = r[col].texto : otros.push([t, r[col].link || r[col].texto]);
       }
       const t = estadia(hotel.destino || '');
       if (t) t.hotel = { ...hotel, otros };

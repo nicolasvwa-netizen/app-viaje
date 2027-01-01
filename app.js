@@ -42,10 +42,16 @@ async function pedir(cuerpo, cfg = config) {
 }
 const deBase64 = (b64, type) => new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type });
 
+const huella = () => JSON.stringify([viaje, archivos.map(a => [a.id, a.nombre, a.modificado])], (k, v) => v instanceof Blob ? v.size : v);
+function repintar() { const y = scrollY; pintar(); scrollTo(0, y); }
+
 async function sincronizar(silencioso) {
   if (sincronizando || !config) return;
   if (!navigator.onLine) { if (!silencioso) aviso('Sin internet: estás viendo la última copia guardada.'); return; }
-  sincronizando = true; errorSync = ''; pintar();
+  sincronizando = true; errorSync = '';
+  // en automático no se redibuja la pantalla salvo que algo haya cambiado
+  const callado = silencioso && !!viaje, antes = huella(), errorAntes = () => !!document.querySelector('.alerta');
+  if (!callado) pintar();
   try {
     const m = await pedir({ accion: 'indice' });
     const planilla = deBase64(m.planilla, 'application/octet-stream');
@@ -70,12 +76,14 @@ async function sincronizar(silencioso) {
     viaje = nuevoViaje; archivos = lista; meta = { fecha: Date.now() };
     await guardar('viaje', viaje); await guardar('archivos', archivos); await guardar('meta', meta);
     try { await precargarMapa(viaje, (n, de) => aviso(`Guardando el mapa satelital para usarlo sin internet: ${n} de ${de}`, true)); } catch { /* el mapa simple funciona igual */ }
-    aviso(fallidos ? `Actualizado, pero ${fallidos} archivo(s) no se pudieron descargar. Intenta de nuevo.` : '✓ Todo guardado. Ya funciona sin internet.');
+    if (!callado || fallidos || huella() !== antes) aviso(fallidos ? `Actualizado, pero ${fallidos} archivo(s) no se pudieron descargar. Intenta de nuevo.` : '✓ Todo guardado. Ya funciona sin internet.');
   } catch (e) {
     errorSync = e.message;
-    aviso('No se pudo actualizar: ' + e.message);
+    if (!callado) aviso('No se pudo actualizar: ' + e.message);
   } finally {
-    sincronizando = false; pintar();
+    sincronizando = false;
+    // el visor tapa la pantalla: redibujar debajo no afecta
+    if (!callado || huella() !== antes || errorSync || errorAntes()) repintar();
   }
 }
 
@@ -96,14 +104,14 @@ const icono = n => ({
   inicio: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
   ruta: '<path d="M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM8 17h7a3 3 0 000-6H9a3 3 0 010-6h7"/>',
   docs: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
-  nos: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+  nos: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 010 6M17.5 14.3c2.2.7 3.5 2.8 3.5 5.7"/>',
   avion: '<path d="M21 3L3 10.5l7 2.5 2.5 7zM10 13l5-5"/>',
   auto: '<path d="M4 16v-4l2-5h12l2 5v4H4zM6 16v3M18 16v3M4 12h16"/>',
   bote: '<path d="M3 15h18l-3 5H6zM12 3v12M12 4l6 8h-6M12 7l-5 5h5"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
 }[n]);
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icono(n)}</svg>`;
-const iconoTraslado = t => /avi/i.test(t) ? 'avion' : /botecito/i.test(t) ? 'bote' : /auto/i.test(t) ? 'auto' : /bote/i.test(t) ? 'bote' : 'auto';
+const iconoTraslado = t => /avi/i.test(t) ? 'avion' : /yate|botecito/i.test(t) ? 'bote' : /auto/i.test(t) ? 'auto' : /bote/i.test(t) ? 'bote' : 'auto';
 const idDrive = url => url?.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/)?.[1];
 const enlaceWeb = (url, texto, clase = 'boton claro') => /^https?:\/\//i.test(url) ? `<a class="${clase}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(texto)}</a>` : '';
 const copiable = v => `<button class="copiar" data-copiar="${esc(v)}">${esc(v)}</button>`;
@@ -125,8 +133,9 @@ function cabecera(titulo, sub, atras) {
     </svg></header>`;
 }
 const estadias = () => viaje.tramos.map((t, i) => ({ ...t, i })).filter(t => t.esEstadia);
+const nombreLimpio = n => n.replace(/\.(pdf|png|jpe?g|heic|webp)$/i, '').replace(/^(copia de|copy of)\s+/i, '').replace(/\s*\(\d+\)$/, '').replace(/_+/g, ' ').trim();
 function filaArchivo(a) {
-  return `<button class="archivo" data-archivo="${esc(a.id)}">${svg('docs')}<span><b>${esc(a.nombre.replace(/\.pdf$/i, ''))}</b><small>${esc((a.tipo || '').includes('pdf') ? 'PDF' : 'Archivo')} · toca para ver y bajar en PDF</small></span><i>›</i></button>`;
+  return `<button class="archivo" data-archivo="${esc(a.id)}">${svg('docs')}<span><b>${esc(nombreLimpio(a.nombre))}</b><small>${esc((a.tipo || '').includes('pdf') ? 'PDF' : 'Archivo')} · toca para ver y bajar en PDF</small></span><i>›</i></button>`;
 }
 function botonTraslado(t) {
   const a = archivos.find(x => x.id === idDrive(t.link));
@@ -180,10 +189,11 @@ function pantallaInicio() {
     ${actual ? `<h2>Hoy</h2>${tarjetaEstadia(actual, hoy)}` : ''}
     ${proximos.length ? `<h2>${faltan > 0 ? 'Así comienza' : 'Próximos traslados'}</h2>${proximos.map(tarjetaTraslado).join('')}` : ''}
     <h2>Destinos</h2>
-    <div class="ruta">${e.map(t => `<a href="#/lugar/${t.i}">${svg(/botecito/i.test(t.lugar) ? 'bote' : 'sol')}<b>${esc(t.lugar)}</b><small>${fmt(t.desde)}</small></a>`).join('')}</div>
+    <div class="ruta">${e.map(t => `<a href="#/lugar/${t.i}">${svg(/yate|botecito/i.test(t.lugar) ? 'bote' : 'sol')}<b>${esc(t.lugar)}</b><small>${fmt(t.desde)}</small></a>`).join('')}</div>
     <p class="estado">${sincronizando ? 'Actualizando…' : meta.fecha ? 'Guardado en el teléfono · actualizado ' + new Date(meta.fecha).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) : ''}</p>
     <button class="boton claro ancho" data-accion="actualizar" ${sincronizando ? 'disabled' : ''}>↻ Actualizar desde la planilla</button>
     ${errorSync ? `<p class="alerta">${esc(errorSync)}</p>` : ''}
+    ${/clave/i.test(errorSync) ? '<button class="boton claro ancho" data-accion="desconectar">Escribir la clave nueva</button>' : ''}
   </section>`;
 }
 
@@ -213,6 +223,9 @@ function htmlPrograma(t) {
   return `<h2>Programa</h2>${Object.entries(dias).map(([d, l]) => `<div class="tarjeta programa">${d ? `<h3>${esc(d)}</h3>` : ''}<ol>${l.map(x => `<li><time>${esc(x.hora)}</time><span>${esc(x.act)}</span></li>`).join('')}</ol></div>`).join('')}`;
 }
 
+const urlEn = v => String(v).match(/https?:\/\/\S+/i)?.[0] || '';
+const esBooking = u => /(^|\.|\/)booking\.com/i.test(u);
+const tieneBooking = t => (t.hotel?.otros || []).some(([, v]) => esBooking(urlEn(v)));
 function htmlHotel(t) {
   const h = t.hotel;
   if (!h) return '';
@@ -223,7 +236,8 @@ function htmlHotel(t) {
     ${dato('Entrada', [h.entrada, h.horaEntrada].filter(Boolean).join(' · '))}
     ${dato('Salida', [h.salida, h.horaSalida].filter(Boolean).join(' · '))}
     ${dato('Noches', h.noches)}${dato('Reserva', h.reserva)}${dato('N° de reserva', h.codigo)}${dato('Teléfono', h.telefono)}
-    ${(h.otros || []).map(([k, v]) => dato(k, v)).join('')}</dl>
+    ${(h.otros || []).filter(([, v]) => !urlEn(v)).map(([k, v]) => dato(k, v)).join('')}</dl>
+    ${(h.otros || []).filter(([, v]) => urlEn(v)).map(([k, v]) => enlaceWeb(urlEn(v), esBooking(urlEn(v)) ? 'Abrir en Booking (con internet)' : `Abrir ${k} (con internet)`, 'boton ancho')).join('')}
     ${enlaceWeb(mapa, 'Abrir en Google Maps (con internet)', 'boton claro ancho')}</div>`;
 }
 
@@ -240,7 +254,7 @@ function htmlTabla() {
 }
 
 function htmlImagenes(t, i) {
-  if (!t.imagenes?.length) return '';
+  if (!t.imagenes?.length || (tieneBooking(t) && !t.programa?.length)) return '';
   const fotos = `<div class="imagenes">${t.imagenes.map((b, n) => `<img src="${urlDe(b)}" alt="${esc(t.lugar)}, imagen ${n + 1}" data-imagen="lugar:${i}:${n}">`).join('')}</div><p class="nota">Toca una imagen para ampliarla o bajarla en PDF.</p>`;
   return htmlPrograma(t)
     ? `<details><summary>Ver pantallazos originales</summary>${fotos}</details>`
@@ -320,7 +334,7 @@ function pantallaNosotros() {
       ${viaje.total ? `<div class="vence total"><span><b>Total</b></span><strong>${esc(viaje.total)}</strong></div>` : ''}</div>
     <h2>La app</h2><div class="tarjeta">
       <button class="boton ancho" data-accion="actualizar">↻ Actualizar ahora</button>
-      <button class="boton claro ancho" data-accion="desconectar">Borrar datos de este teléfono</button></div>
+      <p class="nota">Se actualiza sola al abrirla, al volver a ella y cada 5 minutos mientras está abierta, si hay internet.</p></div>
   </section>`;
 }
 
@@ -441,7 +455,7 @@ document.addEventListener('click', async ev => {
   if (d.vista) { vistaInicio = d.vista; const y = scrollY; pintar(); scrollTo(0, y); }
   else if (d.archivo) {
     const a = archivos.find(x => x.id === d.archivo), blob = await leer('f:' + d.archivo);
-    blob ? abrir(blob, a.nombre) : aviso('Ese archivo aún no está descargado. Actualiza con internet.');
+    blob ? abrir(blob, nombreLimpio(a.nombre)) : aviso('Ese archivo aún no está descargado. Actualiza con internet.');
   } else if (d.imagen) {
     const [tipo, i, n] = d.imagen.split(':');
     const extras = viaje.extras.filter(x => x.notas.length || x.imagenes.length || x.links.length);
@@ -477,9 +491,10 @@ document.addEventListener('submit', async ev => {
 $('#visor-cerrar').onclick = cerrarVisor;
 $('#visor-guardar').onclick = descargar;
 window.addEventListener('hashchange', () => { cerrarVisor(); pintar(); scrollTo(0, 0); });
-const refrescar = () => { if (!meta.fecha || Date.now() - meta.fecha > 5 * 60000) sincronizar(true); };
-window.addEventListener('online', refrescar);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
+const refrescar = (espera = 30000) => { if (!document.hidden && (!meta.fecha || Date.now() - meta.fecha > espera)) sincronizar(true); };
+window.addEventListener('online', () => refrescar(0));
+setInterval(() => refrescar(5 * 60000 - 1000), 60000);
+document.addEventListener('visibilitychange', () => refrescar());
 
 (async () => {
   [config, viaje, archivos, meta] = await Promise.all([leer('config'), leer('viaje'), leer('archivos'), leer('meta')]);

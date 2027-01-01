@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet. Cambia VERSION al modificar archivos.
-const VERSION = 'luna-v5';
+const VERSION = 'luna-v7';
 const ARCHIVOS = ['./', 'index.html', 'styles.css', 'fuente-titulos.woff2', 'fuente-texto.woff2', 'app.js', 'parser.js', 'mapa-datos.js', 'mapa.js', 'jszip.min.js', 'pdf.min.mjs', 'pdf.worker.min.mjs', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => e.waitUntil(

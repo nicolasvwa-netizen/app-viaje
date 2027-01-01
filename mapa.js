@@ -5,7 +5,7 @@
 const LUGARES = {
   'santiago': [-33.39, -70.79], 'sidney': [-33.87, 151.21], 'denpasar': [-8.75, 115.17], 'ubud': [-8.507, 115.263],
   'nusa lembongan': [-8.68, 115.45], 'islas gili': [-8.355, 116.08], 'lombok': [-8.87, 116.16],
-  'labuan bajo': [-8.50, 119.88], 'botecito': [-8.65, 119.58], 'uluwatu': [-8.83, 115.09]
+  'labuan bajo': [-8.50, 119.88], 'yate': [-8.65, 119.58], 'botecito': [-8.65, 119.58], 'uluwatu': [-8.83, 115.09]
 };
 const claveLugar = n => norm(n).replace('sydney', 'sidney');
 
@@ -310,7 +310,7 @@ function iniciarMapa(viaje, info) {
     if (a === 'mas') zoom(1 / 1.7);
     else if (a === 'menos') zoom(1.7);
     else if (a === 'estilo') { mapaIlustrado = caja.classList.toggle('ilustrado'); e.target.textContent = mapaIlustrado ? 'Satélite' : 'Ilustrado'; try { localStorage.setItem('mapa', mapaIlustrado ? 'ilustrado' : 'satelite'); } catch { /* sin espacio */ } }
-    else if (a === 'cerca') { const p = ruta.puntos.find(x => x.k === puntoElegido); cerrar(); vistaMapa = { cx: p.x, cy: p.y, w: p.k === 'botecito' ? .6 : .2 }; dibujar(); }
+    else if (a === 'cerca') { const p = ruta.puntos.find(x => x.k === puntoElegido); cerrar(); vistaMapa = { cx: p.x, cy: p.y, w: p.k === 'yate' ? .6 : .2 }; dibujar(); }
     else if (a === 'cerrar') { cerrar(); dibujar(); }
     else if (a === 'detalle') irAlDetalle(ruta.puntos.find(p => p.k === puntoElegido));
     else { cerrar(); const [x1, x2] = { todo: [0, 360], indonesia: [100, 130], bali: [114, 117] }[a];
